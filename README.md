@@ -13,7 +13,9 @@
 | `web/` | フロント（React + Vite）。管理画面は Deck と同じ見た目、発表・参加者画面は柏の葉の淡緑テーマ |
 | `worker/` | Cloudflare Worker。`session.ts` が1回のライブ（WebSocket）、`admin.ts` がログインと一覧 |
 | `shared/` | フロントと Worker で共有する型・定数 |
-| `scripts/smoke.mjs` | 負荷テスト（最大1,000接続） |
+| `scripts/sim.mjs` | ライブ進行ロジックのシミュレーション |
+| `scripts/smoke.mjs` | 実環境の負荷テスト（最大1,000接続） |
+| `shared/decks.ts` | デッキ定義（柏の葉視察会の18枚）。クイズの正解は `worker/answers.ts` |
 
 ## 認証
 
@@ -39,6 +41,12 @@ npm run deploy      # 型チェック → ビルド → Cloudflare へデプロ�
 ### ローカル実行について
 
 Windows の Smart App Control が有効な PC では、署名のない `workerd.exe` が起動できず `wrangler dev` が動かない。その場合は Cloudflare にデプロイして確認する。
+
+### ロジックの検証（Cloudflare 不要）
+
+```sh
+npm run sim   # 複数回答・メモ・クイズ採点・時間切れ・結果発表・退避後の復元・リアクション
+```
 
 ### 負荷テスト
 

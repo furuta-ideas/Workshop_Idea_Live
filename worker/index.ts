@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import { SessionRoom } from "./session";
 import { AdminRoom, type LiveStatus } from "./admin";
 import { SESSION_CODE_RE } from "../shared/protocol";
+import { DECKS, DEFAULT_DECK_ID } from "../shared/decks";
 
 export { SessionRoom, AdminRoom };
 
@@ -150,10 +151,11 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   if (path === "/api/sessions" && request.method === "POST") {
     const body = await readJson(request);
-    const title = (typeof body.title === "string" ? body.title.trim() : "").slice(0, 60) || "新しいライブ";
+    const deckId = typeof body.deckId === "string" && DECKS[body.deckId] ? body.deckId : DEFAULT_DECK_ID;
+    const title = (typeof body.title === "string" ? body.title.trim() : "").slice(0, 60) || DECKS[deckId]!.title;
     for (let i = 0; i < 5; i++) {
       const code = randomCode();
-      if (await env.SESSION.get(env.SESSION.idFromName(code)).create()) {
+      if (await env.SESSION.get(env.SESSION.idFromName(code)).create(deckId)) {
         await admin.addLive(code, title);
         return json({ code, title }, 201);
       }
