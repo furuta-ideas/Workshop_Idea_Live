@@ -91,16 +91,17 @@ button, input, select, textarea { font: inherit; }
 .timer span { width: 74%; height: 74%; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 2.1rem; font-weight: 700; color: var(--heading); }
 .quiz-body { flex: 1; min-height: 0; display: flex; gap: 2.5rem; align-items: stretch; margin-top: 1.2rem; }
 .quiz-image { max-width: 36%; min-height: 0; object-fit: cover; border-radius: 12px; align-self: stretch; }
-.q-opts { flex: 1; display: grid; gap: 1.2rem; align-items: end; min-width: 0; }
-.q-opt { display: grid; gap: .45rem; min-width: 0; }
+.q-opts { flex: 1; display: grid; gap: 1.2rem; align-items: stretch; min-width: 0; }
+.q-opt { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .q-count { display: flex; align-items: center; gap: .6rem; min-height: 3rem; font-size: clamp(1.4rem, 2.3vw, 2.2rem); color: var(--accent); }
+.q-count .num { animation: bump .35s ease-out; transform-origin: left center; }
 .q-mark { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.2rem; font-weight: 700; animation: bump .4s ease-out; }
 .q-opt.correct .q-mark { background: #cfe8d0; color: #1e5f2a; }
 .q-opt.wrong .q-mark { background: #fcdcdc; color: #8a2a2a; }
-.q-line { height: 10px; border-radius: 5px; background: #dbe6cf; overflow: hidden; }
-.q-line i { display: block; height: 100%; background: var(--c1); border-radius: 5px; transition: width .9s cubic-bezier(.2, .9, .25, 1); }
-.q-opt.correct .q-line i { background: var(--ok); }
-.q-opt.wrong .q-line i { background: #c6b9bd; }
+.q-bar-area { position: relative; flex: 1; min-height: 120px; border-bottom: 4px solid #dbe6cf; }
+.q-bar { position: absolute; left: 0; right: 0; bottom: 0; min-height: 6px; border-radius: 12px 12px 0 0; transition: height .8s cubic-bezier(.2, .9, .25, 1.05), background-color .4s; }
+.q-opt.correct .q-bar { background: var(--ok); }
+.q-opt.wrong .q-bar { background: #c6b9bd; }
 .q-label { font-size: clamp(1.1rem, 1.9vw, 1.8rem); color: var(--accent); line-height: 1.4; overflow-wrap: anywhere; }
 .q-opt.wrong .q-label { color: var(--muted); }
 .q-opt.correct .q-label { font-weight: 700; }
@@ -130,6 +131,15 @@ button, input, select, textarea { font: inherit; }
 .controls .btn { min-height: 40px; padding: .35rem .8rem; font-size: .9rem; }
 .controls .jump { max-width: 17rem; }
 .conn { font-size: .8rem; color: var(--ng); }
+/* BGM: YouTube の公式プレーヤーを、クイズ中だけ画面の隅に小さく見せる */
+.bgm { position: absolute; right: 1rem; bottom: 4.2rem; width: 240px; z-index: 5; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px #20372c22; }
+.bgm-player { aspect-ratio: 16 / 9; background: #000; }
+.bgm-player iframe { width: 100%; height: 100%; display: block; border: 0; }
+.bgm-note { margin: 0; padding: .3rem .6rem; font-size: .72rem; color: var(--muted); }
+.bgm-note b { color: var(--ng); font-weight: 500; }
+.bgm-off { width: 2px; height: 2px; opacity: 0; pointer-events: none; border: 0; box-shadow: none; }
+.bgm-ctl { display: inline-flex; align-items: center; gap: .4rem; }
+.bgm-ctl input { width: 90px; }
 .badge { position: absolute; right: 1rem; bottom: .9rem; z-index: 6; background: #e9efe1; border-radius: 10px; padding: .5rem .9rem; font-weight: 700; display: flex; gap: .4rem; align-items: center; }
 .badge em { font-style: normal; font-weight: 500; font-size: .8rem; color: var(--ng); }
 .reaction-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
@@ -202,7 +212,7 @@ textarea { width: 100%; resize: vertical; padding: .7rem .9rem; border: 1.5px so
   .timer { margin-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar, .q-line i, .meter i { transition: none; }
+  .bar, .q-bar, .meter i { transition: none; }
   .count, .q-mark, .result, .note, .rank { animation: none; }
   .floater { animation-duration: 1.2s; }
   .pulse::after { animation: none; }

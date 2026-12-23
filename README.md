@@ -56,6 +56,10 @@ npm run sim   # 複数回答・メモ・クイズ採点・時間切れ・結果�
 WIL_COOKIE="wil_session=…" node scripts/smoke.mjs https://workshop-idea-live.furuta-ideas.workers.dev 1000
 ```
 
+## クイズの BGM
+
+`shared/decks.ts` の `quizBgm` に YouTube の動画 ID を書くと、クイズの回答中だけ、その曲を流す（問題ごとに頭から、終われば繰り返し）。YouTube の公式の埋め込みプレーヤーを画面の隅に小さく表示して再生する。**音声ファイルのダウンロード・配布はしない**（YouTube の規約と著作権のため）。
+
 ## 注意
 
 このリポジトリは公開。元の PDF、参加者データ、シークレットはコミットしない（`.gitignore` 参照）。

@@ -3,7 +3,23 @@ import { DECKS, slideTitle, type Slide } from "../../../shared/decks";
 import { REACTIONS, type PresenterState, type ReactionKind, type ServerToPresenter } from "../../../shared/protocol";
 import { useSocket } from "../useSocket";
 import { useQr } from "../hooks";
+import { useBgm } from "../bgm";
 import { ChoiceView, ImageView, LeaderboardView, QrView, QuizView, TextView } from "../present/views";
+
+function readSetting(key: string, fallback: string): string {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeSetting(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* 保存できなくても動く */
+  }
+}
 
 type Floater = { id: number; emoji: string; left: number; drift: number };
 const MAX_FLOATERS = 60; // 同時に画面に出すリアクションの上限（低スペック端末・連打対策）
@@ -36,6 +52,21 @@ export function Presenter({ code }: { code: string }) {
   const deck = st ? DECKS[st.deckId] : undefined;
   const slide: Slide | undefined = deck?.slides[st?.index ?? 0];
   const go = useCallback((index: number) => send({ t: "goto", index }), [send]);
+
+  // クイズの回答中だけ BGM を流す（問題ごとに頭から）。設定は端末に覚えさせる。
+  const bgmHost = useRef<HTMLDivElement>(null);
+  const [bgmOn, setBgmOn] = useState(() => readSetting("wil:bgm", "1") === "1");
+  const [bgmVolume, setBgmVolume] = useState(() => Number(readSetting("wil:bgmVol", "50")));
+  const quizBgm = deck?.quizBgm;
+  const onQuiz = slide?.type === "quiz";
+  const bgmStatus = useBgm({
+    videoId: quizBgm?.youtubeId,
+    hostRef: bgmHost,
+    preload: !!quizBgm && bgmOn,
+    play: !!quizBgm && bgmOn && onQuiz && st?.phase === "open",
+    token: `${st?.index}`,
+    volume: bgmVolume,
+  });
 
   // キーボード: → / Space / PageDown で次、← / PageUp で前、Q で参加QR、F で全画面
   useEffect(() => {
@@ -125,9 +156,45 @@ export function Presenter({ code }: { code: string }) {
             {slide.type === "quiz" ? "やり直す" : "回答をリセット"}
           </button>
         )}
+        {quizBgm && (
+          <span className="bgm-ctl">
+            <button
+              className="btn"
+              aria-pressed={bgmOn}
+              onClick={() => {
+                setBgmOn(!bgmOn);
+                writeSetting("wil:bgm", bgmOn ? "0" : "1");
+              }}
+            >
+              ♪ BGM {bgmOn ? "ON" : "OFF"}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={bgmVolume}
+              aria-label="BGMの音量"
+              onChange={(e) => {
+                setBgmVolume(Number(e.target.value));
+                writeSetting("wil:bgmVol", e.target.value);
+              }}
+            />
+          </span>
+        )}
         <button className="btn" onClick={() => setShowJoin(true)}>参加QR（Q）</button>
         <span className={`conn ${status}`}>{status === "open" ? "" : status === "connecting" ? "接続しています…" : "再接続中…"}</span>
       </footer>
+
+      {quizBgm && (
+        <div className={`bgm ${onQuiz && bgmOn ? "" : "bgm-off"}`}>
+          <div className="bgm-player" ref={bgmHost} />
+          <p className="bgm-note">
+            ♪ {quizBgm.title}
+            {bgmStatus === "error" && <b>　この動画は埋め込み再生できません</b>}
+            {bgmStatus === "loading" && "　読み込み中…"}
+          </p>
+        </div>
+      )}
 
       <div className="badge num" title="回答した人 / 参加している人">
         <span aria-hidden="true">👥</span> {interactive ? `${st.answered}/${st.audience}` : st.audience}

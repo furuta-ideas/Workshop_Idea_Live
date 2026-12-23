@@ -149,7 +149,8 @@ await send(room, B, { t: "answer", slide: "quiz-1", idxs: [1] });
 await send(room, C, { t: "answer", slide: "quiz-1", idxs: [0] });
 await send(room, C, { t: "answer", slide: "quiz-1", idxs: [1] }); // 2回目は無効
 await flush(room);
-assert.equal(P.last().counts, undefined, "回答中は分布を出さない");
+assert.deepEqual(P.last().counts, [1, 2, 0, 0], "回答中も、選ばれた数をリアルタイムに出す");
+assert.equal(P.last().correct, undefined, "正解は公開まで出さない");
 assert.equal(P.last().answered, 3);
 await send(room, P, { t: "close" });
 await flush(room);

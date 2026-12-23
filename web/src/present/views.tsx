@@ -96,7 +96,7 @@ export function QuizView({ slide, st }: Props<"quiz">) {
   const revealed = st.phase === "revealed";
   const remaining = useCountdown(st.remainingMs);
   const counts = st.counts ?? slide.options.map(() => 0);
-  const total = Math.max(1, counts.reduce((a, b) => a + b, 0));
+  const max = Math.max(1, ...counts);
   const secs = remaining == null ? 0 : Math.ceil(remaining / 1000);
   return (
     <section className={`v-quiz ${slide.image ? "with-image" : ""}`}>
@@ -118,10 +118,12 @@ export function QuizView({ slide, st }: Props<"quiz">) {
             return (
               <div key={label} className={`q-opt ${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}`}>
                 <div className="q-count">
-                  <span className="num">{revealed ? c : ""}</span>
+                  <span className="num" key={c}>{c}</span>
                   {revealed && <i className="q-mark" aria-label={isCorrect ? "正解" : "不正解"}>{isCorrect ? "✓" : "×"}</i>}
                 </div>
-                <div className="q-line"><i style={{ width: revealed ? `${(c / total) * 100}%` : "100%" }} /></div>
+                <div className="q-bar-area">
+                  <i className={`q-bar c${i % 3}`} style={{ height: `${(c / max) * 100}%` }} />
+                </div>
                 <div className="q-label">{label}</div>
               </div>
             );

@@ -438,10 +438,8 @@ export class SessionRoom extends DurableObject<Env> {
       state.counts = this.counts;
     } else if (slide.type === "quiz") {
       state.answered = this.quiz.size;
-      if (this.cur.phase === "revealed") {
-        state.counts = this.counts;
-        state.correct = QUIZ_ANSWERS[this.deckId]?.[slide.id] ?? null;
-      }
+      state.counts = this.counts; // 回答中も、選ばれた数をリアルタイムに見せる
+      if (this.cur.phase === "revealed") state.correct = QUIZ_ANSWERS[this.deckId]?.[slide.id] ?? null; // 正解は公開まで伏せる
     } else if (slide.type === "text") {
       state.answered = this.noteCounts.size;
       state.noteTotal = this.notes.length;

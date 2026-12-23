@@ -11,7 +11,8 @@ export type Slide =
   | { id: string; type: "quiz"; question: string; options: string[]; seconds: number; image?: string }
   | { id: string; type: "leaderboard"; title: string; top: number };
 
-export type Deck = { id: string; title: string; slides: Slide[] };
+/** quizBgm: クイズの回答中に流す曲。YouTube の公式埋め込みプレーヤーで再生する（音声ファイルは配布しない）。 */
+export type Deck = { id: string; title: string; quizBgm?: { youtubeId: string; title: string }; slides: Slide[] };
 
 const INTEREST_OPTIONS: ChoiceOption[] = [
   { label: "柏の葉のコンセプト", image: "/img/opt-1.jpg" },
@@ -31,6 +32,7 @@ const QUIZ_SECONDS = 20;
 export const KASHIWANOHA: Deck = {
   id: "kashiwanoha",
   title: "柏の葉スマートシティ視察会",
+  quizBgm: { youtubeId: "JLB8D-jFnF0", title: "A One-Way Ticket Too Much（Joe E. Lee）" },
   slides: [
     { id: "join", type: "qr", title: "QRコード を読み込んで下さい。" },
     { id: "interest-before", type: "choice", question: "皆さんは、どこにご関心がありますか？", options: INTEREST_OPTIONS, multi: true },

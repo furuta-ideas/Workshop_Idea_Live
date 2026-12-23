@@ -42,7 +42,7 @@ export type PresenterState = {
   phase: Phase;
   audience: number; // 接続中の参加者数
   answered: number; // このスライドに回答した人数
-  counts?: number[]; // 投票: 選択肢ごとの選択数 ／ クイズ: 公開後の回答数
+  counts?: number[]; // 投票・クイズ: 選択肢ごとの選択数（クイズも回答中からリアルタイム）
   notes?: NoteView[]; // メモ（新しい順）
   noteTotal?: number;
   correct?: number | null; // クイズ: 公開後の正解
