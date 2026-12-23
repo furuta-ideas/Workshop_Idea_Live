@@ -1,0 +1,11 @@
+node_modules/
+web/dist/
+.wrangler/
+.dev.vars
+*.log
+
+# 元資料・個人データはコミットしない（リポジトリは公開）
+*.pdf
+*.xlsx
+*.pptx
+/private/

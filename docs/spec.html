@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop_Idea_Live 仕様書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: 左に目次(固定)・右に本文。PDFの淡緑背景とブラウン系見出しを踏襲した読み物ページ */
+:root {
+  --bg: #f6fbee;
+  --surface: #ffffff;
+  --surface-2: #eef5e2;
+  --fg: #2b2a28;
+  --muted: #66695f;
+  --heading: #6a4d54;
+  --accent: #2f6b1e;
+  --accent-soft: #dcecc9;
+  --border: #d9e4c8;
+  --warn-bg: #fff3d6;
+  --warn-fg: #7a5200;
+  --info-bg: #e2f0f7;
+  --info-fg: #1d5670;
+  --must: #2f6b1e;
+  --should: #8a5a00;
+  --could: #59607a;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-head: "Zen Maru Gothic", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161a13; --surface: #1e241a; --surface-2: #262e21;
+    --fg: #e7ece0; --muted: #a2a99a; --heading: #e6cdd3;
+    --accent: #a3d884; --accent-soft: #2c3b24; --border: #333d2c;
+    --warn-bg: #3a2f14; --warn-fg: #f0cf85; --info-bg: #1a2f3a; --info-fg: #9fd0e6;
+    --must: #a3d884; --should: #e5b563; --could: #a9b2d3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161a13; --surface: #1e241a; --surface-2: #262e21;
+  --fg: #e7ece0; --muted: #a2a99a; --heading: #e6cdd3;
+  --accent: #a3d884; --accent-soft: #2c3b24; --border: #333d2c;
+  --warn-bg: #3a2f14; --warn-fg: #f0cf85; --info-bg: #1a2f3a; --info-fg: #9fd0e6;
+  --must: #a3d884; --should: #e5b563; --could: #a9b2d3;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.85;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-2); padding: .1em .4em; border-radius: 4px; word-break: break-all; }
+
+/* ヘッダー */
+.hero { max-width: 1120px; margin: 0 auto; padding-block: 3rem 1.5rem; }
+.eyebrow { font-size: .8rem; letter-spacing: .12em; color: var(--muted); margin: 0 0 .5rem; }
+h1 { font-family: var(--font-head); color: var(--heading); font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.25; margin: 0 0 .75rem; text-wrap: balance; }
+.lead { max-width: 46rem; color: var(--muted); margin: 0 0 1.5rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; line-height: 1.5; }
+.facts b { display: block; font-size: .75rem; color: var(--muted); font-weight: 500; letter-spacing: .06em; }
+.facts span { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--heading); }
+
+/* 2カラム */
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; padding-bottom: 5rem; }
+nav.toc { position: sticky; top: 1.5rem; align-self: start; font-size: .88rem; line-height: 1.5; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+nav.toc a { display: block; padding: .35rem .8rem; text-decoration: none; color: var(--muted); }
+nav.toc a:hover { color: var(--accent); background: var(--accent-soft); }
+nav.toc .sub a { padding-left: 1.6rem; font-size: .82rem; }
+.toc-m { display: none; }
+main { min-width: 0; }
+
+/* 見出し・本文 */
+h2 { font-family: var(--font-head); color: var(--heading); font-size: 1.65rem; line-height: 1.4; margin: 3.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 2px solid var(--border); text-wrap: balance; }
+h2:first-child { margin-top: 0; }
+h3 { font-family: var(--font-head); color: var(--heading); font-size: 1.2rem; margin: 2.2rem 0 .6rem; }
+p { margin: .6rem 0 1rem; max-width: 46rem; }
+ul, ol { padding-left: 1.4rem; max-width: 46rem; }
+li { margin: .2rem 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 表 */
+.tbl { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .92rem; line-height: 1.65; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; font-size: .82rem; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+td.id { font-family: var(--font-mono); font-size: .82rem; color: var(--muted); }
+
+/* バッジ */
+.badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .05rem .55rem; border-radius: 999px; border: 1.5px solid currentColor; line-height: 1.6; white-space: nowrap; }
+.must { color: var(--must); } .should { color: var(--should); } .could { color: var(--could); }
+
+/* 注意ボックス */
+.note { border-radius: 10px; padding: .9rem 1.1rem; margin: 1.25rem 0; max-width: 46rem; font-size: .95rem; }
+.note > :first-child { margin-top: 0; } .note > :last-child { margin-bottom: 0; }
+.note strong.t { display: block; margin-bottom: .2rem; }
+.note.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.note.info { background: var(--info-bg); color: var(--info-fg); }
+.note.ok { background: var(--accent-soft); color: var(--fg); }
+
+/* 構成図 */
+.diagram { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 1rem; align-items: stretch; margin: 1.25rem 0 1.5rem; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .9rem 1rem; font-size: .88rem; line-height: 1.6; }
+.box h4 { font-family: var(--font-head); font-size: .95rem; margin: 0 0 .4rem; color: var(--heading); }
+.box.core { background: var(--accent-soft); border-color: var(--accent); }
+.col { display: grid; gap: 1rem; align-content: start; }
+.arrow { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: .85rem; }
+.diagram .box ul { padding-left: 1.1rem; margin: .2rem 0 0; }
+
+/* 状態遷移・ステップ */
+.flow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0 1.5rem; padding: 0; list-style: none; max-width: none; }
+.flow li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .4rem .8rem; font-size: .9rem; margin: 0; }
+.flow li + li::before { content: "→"; color: var(--muted); margin-right: .6rem; }
+.flow li:has(+ li)::after { content: none; }
+
+/* チェックリスト */
+.checks { list-style: none; padding: 0; }
+.checks li { padding-left: 1.9rem; position: relative; margin: .4rem 0; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .45em; width: 1.05rem; height: 1.05rem; border: 2px solid var(--accent); border-radius: 4px; background: var(--surface); }
+
+/* 名前案 */
+.mono { font-family: var(--font-mono); }
+
+footer { max-width: 1120px; margin: 0 auto; padding-block: 2rem 4rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); }
+footer ul { padding-left: 1.2rem; }
+
+@media (max-width: 960px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  nav.toc { display: none; }
+  .toc-m { display: block; margin: 0 0 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .5rem 1rem; }
+  .toc-m summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+  .toc-m ol { list-style: none; padding: 0 0 .5rem; margin: 0; }
+  .toc-m a { display: block; padding: .3rem 0; text-decoration: none; }
+  .diagram { grid-template-columns: 1fr; }
+  h2 { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="eyebrow">アイデアをカタチに ／ 仕様書 v0.3 ／ 2026-12-23</p>
+  <h1>Workshop_Idea_Live 仕様書</h1>
+  <p class="lead">講演やワークショップで、発表者と聴衆がリアルタイムにやりとりするためのツール。聴衆はスマホだけで参加し、回答が画面にアニメーションで反映され、♥ などのリアクションで場が盛り上がる。Mentimeter と同等のコア機能を、自分専用に作る。</p>
+  <ul class="facts">
+    <li><b>用途</b><span>個人の講演専用・非公開</span></li>
+    <li><b>想定人数</b><span>最大 1,000 人</span></li>
+    <li><b>実装</b><span>自作 ＋ Cloudflare（Free）</span></li>
+    <li><b>最初のゴール</b><span>柏の葉PDFの再現</span></li>
+  </ul>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="目次">
+    <ol>
+      <li><a href="#decided">1. 決定事項</a></li>
+      <li><a href="#goals">2. 目的とゴール</a></li>
+      <li><a href="#menti">3. Mentimeter の理解</a></li>
+      <li><a href="#users">4. ユーザーと利用シーン</a></li>
+      <li><a href="#scope">5. スコープ</a></li>
+      <li><a href="#func">6. 機能要件</a></li>
+      <li class="sub"><a href="#func-edit">作成・管理</a></li>
+      <li class="sub"><a href="#func-live">ライブ発表</a></li>
+      <li class="sub"><a href="#func-aud">聴衆（スマホ）</a></li>
+      <li class="sub"><a href="#func-eng">リアルタイム演出</a></li>
+      <li class="sub"><a href="#func-types">質問タイプ詳細</a></li>
+      <li><a href="#screens">7. 画面一覧</a></li>
+      <li><a href="#arch">8. システム設計</a></li>
+      <li class="sub"><a href="#arch-free">Cloudflare Free の制約</a></li>
+      <li class="sub"><a href="#arch-auth">発表者の認証</a></li>
+      <li class="sub"><a href="#arch-event">イベントとデータ</a></li>
+      <li><a href="#nfr">9. 非機能要件</a></li>
+      <li><a href="#ux">10. UX指針</a></li>
+      <li><a href="#road">11. ロードマップ</a></li>
+      <li><a href="#risk">12. リスク</a></li>
+      <li><a href="#accept">13. 完成基準</a></li>
+      <li><a href="#open">14. 未決事項</a></li>
+      <li><a href="#appx">付録 PDFの正解データ</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <details class="toc-m">
+      <summary>目次を開く</summary>
+      <ol>
+        <li><a href="#decided">1. 決定事項</a></li>
+        <li><a href="#goals">2. 目的とゴール</a></li>
+        <li><a href="#menti">3. Mentimeter の理解</a></li>
+        <li><a href="#users">4. ユーザーと利用シーン</a></li>
+        <li><a href="#scope">5. スコープ</a></li>
+        <li><a href="#func">6. 機能要件</a></li>
+        <li><a href="#screens">7. 画面一覧</a></li>
+        <li><a href="#arch">8. システム設計</a></li>
+        <li><a href="#nfr">9. 非機能要件</a></li>
+        <li><a href="#ux">10. UX指針</a></li>
+        <li><a href="#road">11. ロードマップ</a></li>
+        <li><a href="#risk">12. リスク</a></li>
+        <li><a href="#accept">13. 完成基準</a></li>
+        <li><a href="#open">14. 未決事項</a></li>
+        <li><a href="#appx">付録 PDFの正解データ</a></li>
+      </ol>
+    </details>
+
+<!-- ===== 1 ===== -->
+<h2 id="decided">1. 決定事項</h2>
+<div class="tbl"><table>
+  <tr><th>項目</th><th>決定</th></tr>
+  <tr><td>プロダクト名</td><td><b class="mono">Workshop_Idea_Live</b>（既存の Workshop_Idea_Deck の兄弟。GitHub リポジトリ作成済み）</td></tr>
+  <tr><td>用途・規模</td><td>個人の講演専用。非公開で将来も公開しない。最大 <b>1,000人</b></td></tr>
+  <tr><td>開発方式</td><td><b>自作</b>。Cloudflare（Pages / Workers / Durable Objects / D1 / R2 / Access）を活用</td></tr>
+  <tr><td>Cloudflare 契約</td><td><b>Free プラン</b>・独自ドメインなし（<code>*.workers.dev</code> / <code>*.pages.dev</code> を使用）</td></tr>
+  <tr><td>発表者の認証</td><td><b>メールの認証コード</b>（Deck と同方式）。許可は furuta.ideas@gmail.com と furuta.kunio@jp.panasonic.com の2つ（§8.3）</td></tr>
+  <tr><td>画面デザイン</td><td>管理画面（オープニング・ログイン・セッション一覧・設定）は Workshop_Idea_Deck と揃える。発表画面・参加者画面は柏の葉の淡緑テーマ</td></tr>
+  <tr><td>最初の完成基準</td><td>柏の葉PDF（<code>20260103_rev1.pdf</code>）の再現（§13）</td></tr>
+  <tr><td>リアクション</td><td>♥ ／ 👏 ／ 👍 ／ ？ ／ 😂</td></tr>
+  <tr><td>データ保存期間</td><td>デフォルトは<b>無期限</b>（削除は手動）</td></tr>
+  <tr><td>デザイン</td><td>PDFの淡緑テーマと柏の葉キャラクターをデフォルトに使用</td></tr>
+  <tr><td>クイズ正解</td><td>PDFの ✓ 表示から取り込む（付録に一覧）</td></tr>
+</table></div>
+
+<!-- ===== 2 ===== -->
+<h2 id="goals">2. 目的とゴール</h2>
+<div class="tbl"><table>
+  <tr><th>#</th><th>ゴール</th><th>目安</th></tr>
+  <tr><td class="id">G1</td><td>聴衆は<b>スマホだけ</b>で参加できる（アプリ不要・登録不要）</td><td>QR読取から3タップ以内に回答画面</td></tr>
+  <tr><td class="id">G2</td><td>回答が<b>ほぼ即時</b>に発表画面へ反映される</td><td>送信から反映まで p95 &lt; 1.0秒</td></tr>
+  <tr><td class="id">G3</td><td>結果がアニメーションし、見ていて楽しい</td><td>バー伸長・単語ポップイン・順位入れ替え</td></tr>
+  <tr><td class="id">G4</td><td>♥ などのリアクションを聴衆が気軽に送れる</td><td>回答とは独立して常時送信可</td></tr>
+  <tr><td class="id">G5</td><td>資料作成から本番、結果確認まで1つで完結する</td><td>エディタ・発表モード・結果ビュー</td></tr>
+</table></div>
+
+<!-- ===== 3 ===== -->
+<h2 id="menti">3. Mentimeter の理解</h2>
+<div class="note info"><strong class="t">調査の範囲</strong>
+<p>Mentimeter のアカウント画面（<code>mentimeter.com/app/home</code>）はログインが必要なため直接は見ていません。公式ヘルプ、大学の利用ガイド、添付PDF（実際に使われた発表資料）から整理しています。</p></div>
+
+<h3>基本の仕組み</h3>
+<ul>
+  <li><b>Menti</b> ＝ スライドの集まり。スライドは情報表示だけの「コンテンツスライド」と、聴衆が回答する「インタラクティブスライド」に分かれる。</li>
+  <li><b>参加方法</b>は QRコード、<code>menti.com</code> での参加コード入力、リンクの3つ。コードはセッションごとに発行され、時間が経つと失効する。</li>
+  <li><b>発表者</b>は発表モードで結果を表示。画面下部のコントロールで、結果の表示/非表示、投票の締め切り、カウントダウン、次スライドへの移動ができる。</li>
+  <li><b>聴衆</b>のスマホは、発表者が表示中のスライドの回答画面に自動で切り替わる。</li>
+  <li>画面右下に<b>参加者数バッジ</b>が常に出る（PDFでは「0」「8/8」）。</li>
+  <li><b>リアクション</b>は ♥ ？ 👍 👎 🐱 の5種類で、聴衆がいつでも送れる。</li>
+</ul>
+
+<h3>質問タイプ</h3>
+<div class="tbl"><table>
+  <tr><th>カテゴリ</th><th>タイプ</th><th>概要</th></tr>
+  <tr><td>投票</td><td>Multiple Choice / Image Choice</td><td>選択肢から選ぶ。画像付きもある。結果は棒グラフなど</td></tr>
+  <tr><td>自由回答</td><td>Word Cloud / Open Ended / Q&amp;A</td><td>単語（頻出ほど大きく）／自由記述／質問投稿と👍投票</td></tr>
+  <tr><td>数値・順位</td><td>Scales / Ranking / 100 points</td><td>スライダー評価／並べ替え／100点の配分</td></tr>
+  <tr><td>配置</td><td>2×2 Grid / Pin on image</td><td>マトリクスへの配置／画像上にピン</td></tr>
+  <tr><td>クイズ</td><td>Select Answer / Type Answer / Leaderboard</td><td>正解あり。早く正解するほど高得点。累積順位を発表</td></tr>
+</table></div>
+
+<h3>添付PDFから読み取れた実運用パターン</h3>
+<div class="tbl"><table>
+  <tr><th>ページ</th><th>使われている機能</th><th>本ツールへの示唆</th></tr>
+  <tr><td class="num">p.1 / p.6</td><td>QR表示スライド（参加用・アンケート用）</td><td>参加QRスライドを標準部品に。外部URLのQRも作れる</td></tr>
+  <tr><td class="num">p.2 / p.5</td><td>画像付き9択の投票。棒グラフと「8/8」表示</td><td>同じ質問を<b>視察前後で2回</b>聞いている。質問の複製が必要</td></tr>
+  <tr><td class="num">p.3 / p.4</td><td>気づきメモ（練習用・本番用）</td><td>自由記述を現地で長時間使う。<b>再接続・下書き保持</b>が重要</td></tr>
+  <tr><td class="num">p.7</td><td>クイズのタイトル（イラスト付き）</td><td>画像・テキストのコンテンツスライド</td></tr>
+  <tr><td class="num">p.8〜16</td><td>クイズ9問。3〜4択、画像付き問題、正解に ✓・不正解に ×</td><td>締め切り後の<b>正解公開演出</b>が必要</td></tr>
+  <tr><td class="num">p.17</td><td>結果発表（リーダーボード）</td><td>累積スコアの順位表示</td></tr>
+  <tr><td class="num">p.18</td><td>エンディング</td><td>コンテンツスライド</td></tr>
+  <tr><td>全ページ</td><td>淡緑の背景、ブラウン系の見出し、右下の参加者数</td><td><b>テーマ</b>（色・フォント・背景）のカスタマイズ</td></tr>
+</table></div>
+<div class="note ok"><strong class="t">現地利用の注意</strong><p>視察は屋外・移動中の利用です。電波が不安定でも回答を失わない設計が、実運用では特に重要になります。</p></div>
+
+<!-- ===== 4 ===== -->
+<h2 id="users">4. ユーザーと利用シーン</h2>
+<div class="tbl"><table>
+  <tr><th>ロール</th><th>説明</th><th>主な操作</th></tr>
+  <tr><td>発表者（自分）</td><td>資料を作り、本番を進行する。1人のみ</td><td>作成・編集・発表・結果確認・エクスポート</td></tr>
+  <tr><td>聴衆</td><td>最大1,000人。ログインなし、スマホのブラウザのみ</td><td>参加・回答・リアクション・質問投稿</td></tr>
+</table></div>
+<h3>代表シナリオ（柏の葉視察会）</h3>
+<ol>
+  <li>事前にスライドを作る（投票・メモ・クイズ・コンテンツ）。</li>
+  <li>当日、発表モードを開始すると、画面に参加QRと参加コードが出る。</li>
+  <li>参加者がスマホでQRを読み取り、ニックネームを入力して参加する。</li>
+  <li>スライドを進めるたびに、全員のスマホ画面が同期して切り替わる。</li>
+  <li>回答が棒グラフにアニメーション付きで積み上がる。聴衆は♥を送って盛り上げる。</li>
+  <li>クイズの後、リーダーボードで順位を発表する。</li>
+  <li>終了後、結果をCSVで書き出す。</li>
+</ol>
+
+<!-- ===== 5 ===== -->
+<h2 id="scope">5. スコープ</h2>
+<h3>MVP（Phase 1）</h3>
+<ul>
+  <li>発表の作成・編集（エディタ）</li>
+  <li>スライド種別: Multiple Choice／Image Choice／Word Cloud／Open Ended／Q&amp;A／Quiz／Leaderboard／コンテンツ／参加QR</li>
+  <li>ライブ発表（発表モード）と聴衆画面（スマホ）、リアルタイム同期、参加者数バッジ</li>
+  <li>リアクション、結果アニメーション、テーマ、CSVエクスポート</li>
+</ul>
+<h3>Phase 2 以降</h3>
+<p>Scales／Ranking／100 points／2×2 Grid／Pin on image／Type Answer クイズ／チーム対抗戦／PDFエクスポート／効果音・BGM／質問のモデレーション強化／前後比較表示／オフライン回答キュー／PowerPoint・PDFインポート</p>
+<h3>スコープ外</h3>
+<p>課金、プラン管理、複数ユーザー、共同編集、SSO、動画配信、聴衆の個人情報管理（個人専用・非公開のため不要）</p>
+
+<!-- ===== 6 ===== -->
+<h2 id="func">6. 機能要件</h2>
+
+<h3 id="func-edit">6.1 作成・管理</h3>
+<div class="tbl"><table>
+  <tr><th>ID</th><th>要件</th><th>優先度</th></tr>
+  <tr><td class="id">A-01</td><td>発表の新規作成・複製・削除・一覧</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-02</td><td>スライドの追加・並べ替え（ドラッグ）・複製・削除</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-03</td><td>スライド種別を選んで編集（質問文、選択肢、画像、設定）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-04</td><td>画像アップロード（選択肢画像・スライド画像）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-05</td><td>クイズの正解・配点・制限時間の設定</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-06</td><td>テーマ設定（背景色、見出し色、フォント、グラフ配色）。初期値は柏の葉の淡緑</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-07</td><td>編集中に発表画面と聴衆画面の両方をプレビュー</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-08</td><td>過去セッションの結果閲覧とCSVエクスポート</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">A-09</td><td>発表のインポート/エクスポート（JSON）</td><td><span class="badge should">Should</span></td></tr>
+</table></div>
+
+<h3 id="func-live">6.2 ライブ発表</h3>
+<div class="tbl"><table>
+  <tr><th>ID</th><th>要件</th><th>優先度</th></tr>
+  <tr><td class="id">P-01</td><td>「発表開始」でセッションを作成し、参加コード（6桁）とQRを発行</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-02</td><td>発表画面は全画面表示。結果はリアルタイム更新</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-03</td><td>次/前スライドへ移動（キーボード・クリッカー・画面下部）。<b>聴衆の画面も同期</b></td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-04</td><td>投票の開始/締め切り、結果の表示/非表示</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-05</td><td>制限時間のカウントダウン</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-06</td><td>クイズ: 締め切り → 正解公開（✓/×演出）→ 順位更新</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-07</td><td>右下に参加者数・回答数バッジ（例「8/8」）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-08</td><td>参加QR/コードをいつでも重ねて表示（ショートカット）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-09</td><td>練習回答を本番前にリセット</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-10</td><td>リアクション表示のON/OFF</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">P-11</td><td>スマホをリモコンとして使い、別デバイスで進行</td><td><span class="badge should">Should</span></td></tr>
+  <tr><td class="id">P-12</td><td>自由回答・Q&amp;Aのモデレーション（非表示・削除・ピン留め）</td><td><span class="badge should">Should</span></td></tr>
+</table></div>
+
+<h3 id="func-aud">6.3 聴衆（スマホ）</h3>
+<div class="tbl"><table>
+  <tr><th>ID</th><th>要件</th><th>優先度</th></tr>
+  <tr><td class="id">V-01</td><td>QRまたは参加コードで参加。アカウント不要</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-02</td><td>参加時にニックネームを入力（匿名モードも設定可）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-03</td><td>発表者の表示スライドに<b>自動追従</b>して回答画面が切り替わる</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-04</td><td>質問タイプ別の回答UI（選択、入力）</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-05</td><td>送信完了の視覚・触覚フィードバック</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-06</td><td>回答後は待機画面。締め切り後に、クイズなら自分の正誤・得点・順位を表示</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-07</td><td>リアクションバー（♥ 👏 👍 ？ 😂）を全画面で常時表示</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-08</td><td>画面を閉じて再アクセスしても同じ参加者として復帰</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-09</td><td>日本語入力（IME）で快適に動作。長文対応</td><td><span class="badge must">Must</span></td></tr>
+  <tr><td class="id">V-10</td><td>電波が弱くても回答を端末に保持し、復帰後に自動送信</td><td><span class="badge should">Should</span></td></tr>
+  <tr><td class="id">V-11</td><td>回答の変更可否を質問ごとに設定（初期値は締め切りまで変更可）</td><td><span class="badge should">Should</span></td></tr>
+</table></div>
+
+<h3 id="func-eng">6.4 リアルタイム演出（このツールの肝）</h3>
+<div class="tbl"><table>
+  <tr><th>ID</th><th>要件</th></tr>
+  <tr><td class="id">E-01</td><td><b>リアクション</b>: 聴衆が押すと、発表画面の下から ♥ などがふわっと浮かび上がる。連打可（1人あたりレート制限）。種類は ♥ 👏 👍 ？ 😂</td></tr>
+  <tr><td class="id">E-02</td><td><b>棒グラフ</b>: 回答のたびにバーが滑らかに伸び、数値がカウントアップ。順位が変わるときは並べ替えアニメ</td></tr>
+  <tr><td class="id">E-03</td><td><b>ワードクラウド</b>: 新しい単語はポップイン。同じ単語が増えるとサイズが拡大</td></tr>
+  <tr><td class="id">E-04</td><td><b>自由回答</b>: 新しい回答が付箋のように追加される</td></tr>
+  <tr><td class="id">E-05</td><td><b>クイズ演出</b>: カウントダウン、正解公開で ✓ が出て不正解が薄くなる、リーダーボードで順位がせり上がる（上位3名は強調）</td></tr>
+  <tr><td class="id">E-06</td><td><b>参加演出</b>: 参加者数バッジが増えるたびに軽くバウンド</td></tr>
+  <tr><td class="id">E-07</td><td>アニメは設定で軽量化/OFF可。<code>prefers-reduced-motion</code> を尊重</td></tr>
+  <tr><td class="id">E-08</td><td>効果音・BGM（Phase 2。既定はミュート）</td></tr>
+</table></div>
+
+<h3 id="func-types">6.5 質問タイプ詳細（MVP）</h3>
+<div class="tbl"><table>
+  <tr><th>タイプ</th><th>聴衆の入力</th><th>発表画面の表示</th><th>設定項目</th></tr>
+  <tr><td>Multiple Choice</td><td>選択肢をタップ（単一/複数）</td><td>棒／横棒／ドーナツ</td><td>選択肢（最大10）、複数選択可否、件数/％表示</td></tr>
+  <tr><td>Image Choice</td><td>画像付き選択肢をタップ</td><td>画像＋棒グラフ（PDF p.2 のレイアウト）</td><td>画像、選択肢</td></tr>
+  <tr><td>Word Cloud</td><td>単語を入力</td><td>ワードクラウド</td><td>入力数上限、文字数上限、NGワード</td></tr>
+  <tr><td>Open Ended</td><td>文章を入力</td><td>カード一覧</td><td>文字数上限、1人あたり投稿数</td></tr>
+  <tr><td>Q&amp;A</td><td>質問を投稿し、他人の質問に👍</td><td>👍数順の一覧</td><td>匿名可否、承認制</td></tr>
+  <tr><td>Quiz</td><td>選択肢をタップ</td><td>選択肢＋正解公開＋回答分布</td><td>正解、制限時間、配点、速度ボーナス</td></tr>
+  <tr><td>Leaderboard</td><td>なし（自分の順位を表示）</td><td>上位N名のランキング</td><td>表示人数</td></tr>
+  <tr><td>コンテンツ</td><td>なし</td><td>テキスト／画像／QR</td><td>本文、画像、QRのURL</td></tr>
+</table></div>
+
+<!-- ===== 7 ===== -->
+<h2 id="screens">7. 画面一覧</h2>
+<div class="tbl"><table>
+  <tr><th>対象</th><th>画面</th></tr>
+  <tr><td>発表者（PC）</td><td>発表一覧（ホーム） ／ エディタ（左: スライド一覧・中央: プレビュー・右: 設定） ／ 発表モード（全画面＋コントロールバー） ／ リモコン（スマホ用・Phase 1.5） ／ 結果ビュー</td></tr>
+  <tr><td>聴衆（スマホ）</td><td>参加（コード入力。QR経由なら省略） ／ ニックネーム入力 ／ 待機 ／ 回答（タイプ別） ／ 送信完了・結果待ち ／ クイズ結果（正誤・得点・順位） ／ リアクションバー（常時下部）</td></tr>
+</table></div>
+
+<!-- ===== 8 ===== -->
+<h2 id="arch">8. システム設計</h2>
+<h3>8.1 全体構成</h3>
+<div class="diagram" role="img" aria-label="発表者と聴衆が Cloudflare Worker 経由で Durable Object に接続する構成図">
+  <div class="col">
+    <div class="box"><h4>発表者（PC）</h4><ul><li>編集・発表モード</li><li>メールの認証コードでログイン</li></ul></div>
+    <div class="box"><h4>聴衆（スマホ）×最大1,000</h4><ul><li>ログインなし</li><li>QR または参加コード</li></ul></div>
+  </div>
+  <div class="col">
+    <div class="box"><h4>Cloudflare Workers</h4><ul><li><code>/api/*</code> 編集・CRUD</li><li><code>/ws/:code</code> セッションへ転送</li></ul></div>
+    <div class="box core"><h4>Durable Object「Session」</h4><ul><li>1回の講演 ＝ 1インスタンス</li><li>WebSocket（Hibernation API）</li><li>現在のスライド・状態・集計・得点</li></ul></div>
+  </div>
+  <div class="col">
+    <div class="box"><h4>Pages</h4>静的配信（React）</div>
+    <div class="box"><h4>D1</h4>発表・スライド・結果の永続化</div>
+    <div class="box"><h4>R2</h4>画像</div>
+  </div>
+</div>
+
+<div class="tbl"><table>
+  <tr><th>領域</th><th>採用</th><th>理由</th></tr>
+  <tr><td>フロント</td><td>React + TypeScript + Vite（PWA）、Framer Motion、グラフはSVG自作</td><td>インストール不要。アニメ表現力が高い</td></tr>
+  <tr><td>API</td><td>Cloudflare Workers（TypeScript、Hono 等）</td><td>編集・CRUD、WebSocketの振り分け</td></tr>
+  <tr><td>リアルタイム</td><td>Durable Objects ＋ WebSocket Hibernation</td><td>全員が同じDOに接続するので、集計・順位・同期が単純。Redis不要</td></tr>
+  <tr><td>データ</td><td>D1（永続）、DO内SQLite（ライブ状態）、R2（画像）</td><td>個人利用規模なら十分</td></tr>
+  <tr><td>聴衆の保護</td><td>参加コード＋レート制限。必要なら Turnstile</td><td>ログイン不要のまま悪用を抑える</td></tr>
+</table></div>
+
+<h3 id="arch-free">8.2 Cloudflare Free プランでの制約</h3>
+<div class="note warn"><strong class="t">数値はすべて要確認</strong>
+<p>下記の上限は記憶に基づく目安です。実装前に Cloudflare の最新ドキュメントとダッシュボードで確認します。</p></div>
+<ul>
+  <li><b>Durable Objects</b>は Free プランでも使えるが、SQLite バックエンドのみ（想定）。</li>
+  <li>Workers の無料枠は<b>1日あたり約10万リクエスト</b>。Durable Objects にも同様の1日あたりの上限がある（想定）。</li>
+  <li>WebSocket の受信メッセージは、Durable Objects では<b>20通で1リクエスト</b>として数えられる（想定）。送信は課金対象外。</li>
+  <li>独自ドメインがないため、URLは <code>workshop-idea-live.&lt;アカウント名&gt;.workers.dev</code> の形になる。QRに全URLを入れるので、聴衆の手入力は不要。</li>
+</ul>
+<div class="note ok"><strong class="t">概算（PoCで実測する）</strong>
+<p>1,000人が2時間のセッションで、投票2回・メモ数件・クイズ9問に回答すると、受信メッセージは数万通。20通で1リクエストなら、数千リクエスト相当で上限に対して余裕がある見込みです。ただしリアクションの連打は桁が変わります。<b>クライアント側で0.5秒ごとにまとめて件数だけ送る</b>設計で抑えます。</p></div>
+<p>本番日に Free の上限が足りないと分かった場合は、その月だけ Workers Paid（月額5ドル程度）に切り替える選択肢があります。</p>
+
+<h3 id="arch-auth">8.3 発表者の認証（メールの認証コード）</h3>
+<div class="note ok"><strong class="t">実装済み（v0.3 以降で変更）</strong>
+<p>当初は Cloudflare Access を想定していましたが、既存の Workshop_Idea_Deck と同じ方式に統一しました。Access は使いません。</p></div>
+<ul>
+  <li>管理者として許可するメールは <code>furuta.ideas@gmail.com</code> と <code>furuta.kunio@jp.panasonic.com</code> の2つ。<code>wrangler.jsonc</code> の <code>ADMIN_EMAILS</code> で管理する。</li>
+  <li>メールアドレスを入力すると、6桁の認証コードが Gmail（SMTP）から届く。コードは10分有効で、5回間違えると無効になる。10分あたり5通まで。</li>
+  <li>ログインは24時間有効（HttpOnly・Secure・SameSite=Strict の Cookie）。許可リスト外のメールには、登録の有無が分からない同じ応答を返す。</li>
+  <li>セッション作成・一覧・発表者としての WebSocket 接続は、ログインした管理者だけに許可する。聴衆の参加はログイン不要。</li>
+  <li>POST には同一オリジン確認を付けて、他サイトからの書き込みを拒否する。</li>
+</ul>
+
+<h3>8.4 セッションの状態遷移</h3>
+<p><b>セッション</b>（ライブ1回分）:</p>
+<ol class="flow"><li>lobby（参加受付）</li><li>live（進行中）</li><li>ended（終了）</li></ol>
+<p><b>スライドごとの状態</b>（live 中）:</p>
+<ol class="flow"><li>waiting</li><li>open（回答受付）</li><li>closed（締め切り）</li><li>revealed（正解・結果公開）</li></ol>
+
+<h3 id="arch-event">8.5 リアルタイムイベント（案）</h3>
+<div class="tbl"><table>
+  <tr><th>方向</th><th>イベント</th><th>内容</th></tr>
+  <tr><td>聴衆→サーバ</td><td class="id">participant.join</td><td>コード、ニックネーム、復帰用トークン</td></tr>
+  <tr><td>聴衆→サーバ</td><td class="id">response.submit</td><td>slideId、回答内容（冪等キー付き）</td></tr>
+  <tr><td>聴衆→サーバ</td><td class="id">reaction.send</td><td>種別ごとの件数（0.5秒ごとにまとめて送信）</td></tr>
+  <tr><td>聴衆→サーバ</td><td class="id">qa.upvote</td><td>質問ID</td></tr>
+  <tr><td>発表者→サーバ</td><td class="id">session.goto / slide.open / close / reveal / reset</td><td>スライド移動と状態遷移</td></tr>
+  <tr><td>サーバ→全員</td><td class="id">slide.changed</td><td>現在スライドと状態（聴衆画面を同期）</td></tr>
+  <tr><td>サーバ→発表者</td><td class="id">results.update</td><td>集計差分（100〜200msごとにまとめる）</td></tr>
+  <tr><td>サーバ→発表者</td><td class="id">participants.count</td><td>参加者数・回答数</td></tr>
+  <tr><td>サーバ→発表者</td><td class="id">reactions.batch</td><td>リアクション件数のバッチ</td></tr>
+  <tr><td>サーバ→聴衆</td><td class="id">quiz.result</td><td>本人の正誤・得点・順位</td></tr>
+</table></div>
+<ul>
+  <li>集計はサーバ側で行い、発表画面には<b>集約結果</b>を配信する。</li>
+  <li>回答は<b>冪等キー</b>で重複を排除する。再接続時はサーバから最新状態を再同期する。</li>
+  <li>状態の正はサーバにある。クライアントは表示だけを担う。</li>
+</ul>
+
+<h3>8.6 データモデル（概略）</h3>
+<div class="tbl"><table>
+  <tr><th>エンティティ</th><th>主な項目</th></tr>
+  <tr><td>Presentation</td><td>id, title, theme{背景, 見出し色, フォント, グラフ配色}, createdAt</td></tr>
+  <tr><td>Slide</td><td>id, presentationId, order, type, config(JSON)</td></tr>
+  <tr><td>Session</td><td>id, presentationId, code, status, startedAt, endedAt, currentSlideId, slideState</td></tr>
+  <tr><td>Participant</td><td>id, sessionId, nickname, token, joinedAt</td></tr>
+  <tr><td>Response</td><td>id, sessionId, slideId, participantId, payload(JSON), createdAt, idempotencyKey</td></tr>
+  <tr><td>QuizScore</td><td>sessionId, participantId, slideId, correct, points, responseTimeMs</td></tr>
+  <tr><td>Reaction</td><td>sessionId, kind, count, bucketTime（集計のみ保存）</td></tr>
+</table></div>
+<p>保存期間は無期限が既定です。ユーザーテーブルは持ちません（発表者は自分1人）。</p>
+
+<!-- ===== 9 ===== -->
+<h2 id="nfr">9. 非機能要件</h2>
+<div class="tbl"><table>
+  <tr><th>項目</th><th>要件</th></tr>
+  <tr><td>同時接続</td><td>1セッション<b>1,000人</b>で安定動作。負荷試験で確認</td></tr>
+  <tr><td>遅延</td><td>回答→発表画面 p95 &lt; 1秒。スライド切替→聴衆画面 p95 &lt; 500ms</td></tr>
+  <tr><td>対応端末</td><td>聴衆: iOS Safari / Android Chrome の直近2メジャー。発表: PC の Chrome / Edge / Safari 最新</td></tr>
+  <tr><td>回線</td><td>4G・弱電波でも動作。送信失敗は自動リトライ。再接続で状態復元</td></tr>
+  <tr><td>アクセシビリティ</td><td>色だけに頼らない（✓/×アイコン併用）、十分なコントラスト、動きの軽減設定</td></tr>
+  <tr><td>セキュリティ</td><td>参加コードの推測困難性と失効、入力のサニタイズ（XSS）、投稿のレート制限、NGワード、発表者操作の認可</td></tr>
+  <tr><td>プライバシー</td><td>聴衆の個人情報は取得しない（ニックネームのみ）</td></tr>
+  <tr><td>可用性</td><td>発表中にDOが再起動しても、DO内SQLiteからセッション状態を復元</td></tr>
+</table></div>
+
+<!-- ===== 10 ===== -->
+<h2 id="ux">10. UX指針</h2>
+<ul>
+  <li><b>発表画面</b>: 遠くからでも読める大きな文字。PDFの淡緑背景とブラウン系見出しを初期テーマにする。</li>
+  <li><b>聴衆画面</b>: 親指だけで操作できる。1画面1アクション。送信ボタンは画面下部に大きく置く。</li>
+  <li><b>フィードバック</b>: すべての操作に即時の反応（押下、送信完了、♥の飛び出し）。</li>
+  <li><b>安心感</b>: 「回答しました」を明示し、変更できるかどうかも表示する。</li>
+</ul>
+
+<!-- ===== 11 ===== -->
+<h2 id="road">11. ロードマップ</h2>
+<div class="tbl"><table>
+  <tr><th>ステップ</th><th>内容</th><th>目安</th></tr>
+  <tr><td>0. 環境準備</td><td><b>完了</b>: Node.js / Wrangler の導入、Cloudflare ログインとデプロイ、メール認証、管理画面（Deck 風）。※この PC は Smart App Control によりローカル実行不可のため、Cloudflare 上で検証</td><td>済</td></tr>
+  <tr><td>1. 縦切りPoC</td><td>1問の投票だけを、QR参加 → 回答 → 棒グラフがアニメで伸びる、まで通す。1,000接続の負荷も試す</td><td>1〜2週</td></tr>
+  <tr><td>2. コア機能</td><td>MVPの質問タイプ、エディタ、セッション制御、リアクション</td><td>3〜4週</td></tr>
+  <tr><td>3. クイズと演出</td><td>クイズ、リーダーボード、各種アニメ、テーマ</td><td>2〜3週</td></tr>
+  <tr><td>4. 実戦投入</td><td>柏の葉PDFを再現。負荷試験、実機テスト、現地での試験運用</td><td>1〜2週</td></tr>
+  <tr><td>5. Phase 2</td><td>Scales / Ranking など</td><td>随時</td></tr>
+</table></div>
+
+<!-- ===== 12 ===== -->
+<h2 id="risk">12. リスク</h2>
+<div class="tbl"><table>
+  <tr><th>リスク</th><th>対策</th></tr>
+  <tr><td>Free プランの1日あたり上限に当たる</td><td>PoCで実測。リアクションはまとめ送信。足りなければ本番月だけ Workers Paid</td></tr>
+  <tr><td>1つのDOに1,000接続が集中して遅くなる</td><td>集計のスロットリング、リアクションのバッチ配信。早期に負荷試験。不足時はDOを分割して集約</td></tr>
+  <tr><td>認証コードのメールが届かない（Gmail の送信制限など）</td><td>Deck と同じ送信元を使用。届かない場合は管理者設定で状態を確認し、送信元の見直しを行う</td></tr>
+  <tr><td>会場の電波が弱い</td><td>クライアント側キューと自動再送、軽量なメッセージ</td></tr>
+  <tr><td>不適切な自由記述</td><td>NGワード、モデレーション、承認制オプション</td></tr>
+  <tr><td>Mentimeter との類似</td><td>名称・ロゴ・UIは独自にし、機能の考え方だけを参考にする</td></tr>
+  <tr><td>公開リポジトリに資料や個人情報が入る</td><td>GitHub リポジトリは現在<b>公開</b>。元PDFや参加者データはコミットしない（<code>.gitignore</code> に追加）</td></tr>
+</table></div>
+
+<!-- ===== 13 ===== -->
+<h2 id="accept">13. 完成基準（柏の葉PDFの再現）</h2>
+<ul class="checks">
+  <li>参加QRスライド、アンケートQRスライド</li>
+  <li>画像付き9択の投票（棒グラフ、回答数/参加者数バッジ）を視察前・視察後の2回</li>
+  <li>気づきメモ（自由記述）×2（練習用・本番用）</li>
+  <li>クイズ9問（3〜4択、画像付き問題、✓/× の正解公開）</li>
+  <li>リーダーボード（結果発表）</li>
+  <li>コンテンツスライド（タイトル・エンディング）</li>
+  <li>淡緑のテーマ（背景・見出し色・フォント）と柏の葉キャラクター</li>
+  <li>1,000人接続での動作確認</li>
+</ul>
+
+<!-- ===== 14 ===== -->
+<h2 id="open">14. 未決事項</h2>
+<div class="tbl"><table>
+  <tr><th>#</th><th>内容</th></tr>
+  <tr><td class="num">1</td><td>（解決済み）発表者の認証は、Access ではなくメールの認証コードに決定</td></tr>
+  <tr><td class="num">2</td><td>PDFからの画像素材の抽出方法と、使用してよい範囲の確認（キャラクター画像、施設写真）</td></tr>
+  <tr><td class="num">3</td><td>GitHub リポジトリを公開のままにするか、非公開にするか</td></tr>
+  <tr><td class="num">4</td><td>PC に Node.js をインストールしてよいか（開発に必要）</td></tr>
+</table></div>
+
+<!-- ===== 付録 ===== -->
+<h2 id="appx">付録 PDFから取り込むクイズ正解データ</h2>
+<p>PDF の p.8〜16 にある ✓ 表示を正解として取り込みます。投票スライドのサンプル数値（「8/8」など）は取り込みません。</p>
+<div class="tbl"><table>
+  <tr><th>#</th><th>問題</th><th>選択肢</th><th>正解</th></tr>
+  <tr><td class="num">1</td><td>柏の葉は、何県にある？（地図付き）</td><td>東京都／千葉県／埼玉県／茨城県</td><td><b>千葉県</b></td></tr>
+  <tr><td class="num">2</td><td>ココは元々何があった場所？</td><td>動物園／ゴルフ場／遊園地</td><td><b>ゴルフ場</b></td></tr>
+  <tr><td class="num">3</td><td>柏の葉で、街全体のエネルギー制御をなんという？</td><td>HEMS／BEMS／AEMS</td><td><b>AEMS</b></td></tr>
+  <tr><td class="num">4</td><td>非常停電時、何日分の電力が確保されている？</td><td>1日／3日／7日</td><td><b>3日</b></td></tr>
+  <tr><td class="num">5</td><td>道路に埋め込まれた「走行中給電」10秒でバスは何メートル走る？</td><td>10m／100m／1000m</td><td><b>1000m</b></td></tr>
+  <tr><td class="num">6</td><td>アクアテラスは元々どんな場所だった？</td><td>ごみ捨て場／調整池／川</td><td><b>調整池</b></td></tr>
+  <tr><td class="num">7</td><td>この街では、どんな人たちが協力している？</td><td>公・民・学／産・官・学／官・民・学</td><td><b>公・民・学</b></td></tr>
+  <tr><td class="num">8</td><td>スマートシティって何？</td><td>協力して社会課題を解決する街／かっこいい街／最先端技術が溢れている街</td><td><b>協力して社会課題を解決する街</b></td></tr>
+  <tr><td class="num">9</td><td>柏の葉スマートシティのコンセプトは何？</td><td>快適・便利な街を。／省エネな街をつくる。／「世界の未来像」をつくる街。</td><td><b>「世界の未来像」をつくる街。</b></td></tr>
+</table></div>
+<p>投票スライドの9つの選択肢: 柏の葉のコンセプト／環境共生の取組み／健康長寿の取組み／新産業創造の取組み／エネルギー／空間デザイン／モビリティ／公民学連携／教育・研究機関</p>
+  </main>
+</div>
+
+<footer>
+  <p>情報源</p>
+  <ul>
+    <li><a href="https://help.mentimeter.com/en/articles/8069507-reactions-from-the-audience">Mentimeter: Reactions from the audience</a></li>
+    <li><a href="https://help.mentimeter.com/en/articles/410537-how-to-vote">Mentimeter: How to vote</a></li>
+    <li><a href="https://help.mentimeter.com/en/articles/1258367-what-is-included-in-the-free-account">Mentimeter: What is included in the free account</a></li>
+    <li><a href="https://educationexpress.uts.edu.au/collections/engaging-your-audience-with-mentimeter-polls/resources/question-types-in-mentimeter/">UTS: Question types in Mentimeter</a></li>
+    <li><a href="https://support.myblog.arts.ac.uk/2025/10/23/adding-question-types-in-mentimeter/">UAL: Adding Question Types in Mentimeter</a></li>
+    <li><a href="https://vle-support.york.ac.uk/other-tools/mentimeter/present/">York: Presenting with Mentimeter</a></li>
+    <li>添付PDF <code>20260103_rev1.pdf</code>（柏の葉スマートシティ視察会の実運用コンテンツ）</li>
+  </ul>
+</footer>
+</body>
+</html>

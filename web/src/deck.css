@@ -1,0 +1,112 @@
+/* 管理側の画面（オープニング・ログイン・一覧・設定）。
+   Workshop_Idea_Deck と見た目を揃えるため、配色・角丸・余白をそちらに合わせている。
+   発表画面と参加者画面は、これとは別に柏の葉テーマ（styles.css）を使う。 */
+.splash, .opening, .modal {
+  --green: #173f39;
+  --mint: #e1eee6;
+  --orange: #e56f45;
+  --line: #dbe3dc;
+  --muted: #73827b;
+  font-family: "BIZ UDPGothic", "BIZ UDGothic", "Noto Sans JP", Meiryo, sans-serif;
+  color: #213e39;
+}
+
+/* ---- オープニング ---- */
+.splash {
+  position: fixed; inset: 0; z-index: 100; padding: 0; border: 0; background: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.splash img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ログインと一覧は、オープニング画像を背景に重ねる */
+.opening {
+  min-height: 100%;
+  display: grid; place-items: center; padding: 24px;
+  background: #2f2c7a url("/WorkShop_Top.png") center / cover no-repeat;
+}
+.opening-card {
+  width: min(430px, 100%); padding: 36px 40px; border-radius: 22px; box-shadow: 0 20px 60px #0006; background: #fff;
+  display: flex; flex-direction: column;
+}
+.opening-card h2 { font-size: 23px; margin: 12px 0 8px; color: var(--green); }
+
+.eyebrow-deck, .opening .eyebrow { color: #808e80; font-size: 10px; letter-spacing: 0.18em; font-weight: 800; margin: 0; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0 0 8px; }
+.error { color: #b3392d; font-size: 13px; min-height: 1.6em; margin: 6px 0 0; }
+.login-foot { font-size: 11px; color: #a0aa9b; line-height: 1.9; margin: 22px 0 0; }
+
+.opening label, .modal label { display: block; font-size: 12px; font-weight: 700; color: var(--green); margin: 16px 0 6px; }
+.opening input, .modal input {
+  width: 100%; font: inherit; font-size: 15px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #213e39;
+}
+.opening input:read-only { background: #f5f7f4; color: var(--muted); }
+.opening input:focus, .modal input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+#otp { letter-spacing: 0.4em; font-size: 20px; text-align: center; }
+
+.opening button, .modal button {
+  font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; padding: 10px 15px; border-radius: 9px;
+  border: 1px solid var(--line); background: #fff; color: var(--green); transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.opening button:hover:not(:disabled), .modal button:hover:not(:disabled) { border-color: var(--green); }
+.opening button:active:not(:disabled), .modal button:active:not(:disabled) { transform: scale(0.98); }
+.opening button:disabled, .modal button:disabled { opacity: 0.55; cursor: not-allowed; }
+.opening button.primary, .modal button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.opening .login-form .primary { width: 100%; margin-top: 18px; padding: 14px; }
+.opening button.link, .modal button.link { border: 0; background: none; padding: 4px 0; color: var(--muted); text-decoration: underline; font-weight: 500; font-size: 12px; align-self: flex-start; margin-top: 10px; }
+.opening button:focus-visible, .modal button:focus-visible, .workshop-link:focus-visible, .splash:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* ---- 一覧 ---- */
+.workshop-list {
+  width: min(1060px, 100%); max-height: calc(100% - 48px); overflow: auto; background: #fbfaf6f7; border-radius: 18px;
+  padding: 26px 32px; box-shadow: 0 20px 60px #0006;
+}
+.list-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.list-head h1 { font-size: 20px; margin: 0 0 4px; color: var(--green); }
+.list-head .muted { margin: 0; font-size: 12px; }
+.head-actions { display: flex; gap: 8px; }
+.workshop-list h2 { font-size: 16px; margin: 22px 0 14px; color: var(--green); }
+.workshop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 24px 20px; }
+.workshop-card { display: grid; gap: 4px; min-width: 0; }
+.workshop-link { display: grid; gap: 6px; color: inherit; text-decoration: none; min-width: 0; }
+.workshop-thumb {
+  display: flex; align-items: flex-end; gap: 8px; aspect-ratio: 1 / 1; padding: 44px 18px 18px 44px; border-radius: 12px;
+  background: linear-gradient(#fff, #fff) no-repeat 22px 22px / 100% 100%, #d9ecdc; transition: transform 0.15s, box-shadow 0.15s;
+}
+.workshop-thumb i { flex: 1; background: #b9d3bf; border-radius: 4px 4px 0 0; }
+.workshop-thumb i:nth-child(2) { background: var(--green); }
+.workshop-card:hover .workshop-thumb, .workshop-link:focus-visible .workshop-thumb { transform: translateY(-2px); box-shadow: 0 8px 20px #0003; }
+.workshop-card strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workshop-card small { color: #7d8a7e; font-size: 12px; }
+.card-actions { display: flex; gap: 12px; }
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.empty strong { display: block; color: var(--green); font-size: 15px; margin-bottom: 4px; }
+.shelf { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+.shelf summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); padding: 6px 0 14px; }
+.build-info { margin: 26px 0 0; font-size: 10px; color: #a0aa9b; }
+
+/* ---- ダイアログ（作成・設定） ---- */
+.modal {
+  width: min(460px, calc(100% - 32px)); border: 0; border-radius: 18px; padding: 28px 30px; box-shadow: 0 20px 60px #0006; background: #fff;
+}
+.modal::backdrop { background: #10272366; }
+.modal h2 { font-size: 18px; margin: 0 0 4px; color: var(--green); }
+.modal h3 { font-size: 14px; margin: 0 0 6px; color: var(--green); }
+.modal p { font-size: 13px; line-height: 1.7; margin: 4px 0 8px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.modal.settings { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.modal.settings section { padding: 16px 0; border-top: 1px solid var(--line); }
+.modal button.icon.close { border: 0; background: none; font-size: 24px; line-height: 1; padding: 2px 8px; color: var(--muted); }
+.plain { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 2; }
+.reaction-preview { display: flex; gap: 10px; font-size: 26px; }
+.swatch { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); vertical-align: middle; margin-right: 4px; }
+
+@media (max-width: 600px) {
+  .opening { padding: 12px; }
+  .opening-card { padding: 28px 24px; }
+  .workshop-list { padding: 20px; }
+  .list-head { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop-thumb { transition: none; }
+}

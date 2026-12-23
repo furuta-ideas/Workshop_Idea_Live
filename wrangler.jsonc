@@ -1,0 +1,33 @@
+{
+  // Workshop_Idea_Live — 1つの Worker が静的配信・API・WebSocket(Durable Object) を担当する。
+  "name": "workshop-idea-live",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SESSION", "class_name": "SessionRoom" },
+      { "name": "ADMIN", "class_name": "AdminRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SessionRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["AdminRoom"] }
+  ],
+  // 管理者（発表者）として許可するメール。メールの認証コードでログインした場合のみ管理者になる。
+  "vars": {
+    "ADMIN_EMAILS": "furuta.ideas@gmail.com,furuta.kunio@jp.panasonic.com",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465",
+    "SMTP_SECURE": "true",
+    "SMTP_FROM": "furuta.ideas@gmail.com"
+  },
+  // シークレット（コミットしない）: SMTP_USER, SMTP_PASSWORD  → wrangler secret put <NAME>
+  "observability": { "enabled": true }
+}
